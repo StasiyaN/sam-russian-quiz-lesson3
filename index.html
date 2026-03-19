@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квиз — Урок 3 : Падежи</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: system-ui, -apple-system, Arial, sans-serif; background: #f5f5f3; color: #1a1a1a; min-height: 100vh; padding: 2rem 1rem; }
+        .container { max-width: 680px; margin: 0 auto; }
+        h1 { font-size: 22px; font-weight: 600; color: #1F4E79; margin-bottom: 4px; }
+        .subtitle { font-size: 14px; color: #666; margin-bottom: 1.5rem; }
+        .prog-bg { height: 6px; background: #e0e0e0; border-radius: 3px; margin-bottom: 1.5rem; }
+        .prog-fill { height: 6px; border-radius: 3px; background: #378ADD; transition: width .4s; }
+        .card { background: #fff; border-radius: 14px; border: 1px solid #e8e8e8; padding: 1.5rem; margin-bottom: 1rem; }
+        .q-meta { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .7rem; gap: 8px; flex-wrap: wrap; }
+        .badges { display: flex; gap: 5px; flex-wrap: wrap; }
+        .badge { font-size: 11px; padding: 2px 9px; border-radius: 20px; font-weight: 600; }
+        .b-nom { background: #E6F1FB; color: #0C447C; }
+        .b-gen { background: #E1F5EE; color: #085041; }
+        .b-dat { background: #FAEEDA; color: #633806; }
+        .b-n   { background: #EEEDFE; color: #3C3489; }
+        .b-adj { background: #FAECE7; color: #712B13; }
+        .b-prep{ background: #f0efeb; color: #444; }
+        .q-num { font-size: 13px; color: #888; white-space: nowrap; }
+        .section-label { font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #888; margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid #eee; }
+        .q-text { font-size: 17px; font-weight: 600; color: #111; margin-bottom: .4rem; line-height: 1.55; }
+        .q-hint { font-size: 13px; color: #888; margin-bottom: 1.1rem; font-style: italic; }
+        .opts { display: flex; flex-direction: column; gap: 9px; }
+        .ob { text-align: left; padding: 11px 15px; border-radius: 9px; border: 1.5px solid #e0e0e0; background: #fafafa; font-size: 15px; color: #111; cursor: pointer; transition: background .12s, border-color .12s; line-height: 1.4; font-family: inherit; }
+        .ob:hover:not(:disabled) { background: #f0f5fc; border-color: #378ADD; }
+        .ob.correct { background: #EAF3DE; border-color: #639922; color: #27500A; }
+        .ob.wrong   { background: #FCEBEB; border-color: #A32D2D; color: #501313; }
+        .ob.reveal  { background: #E1F5EE; border-color: #0F6E56; color: #04342C; }
+        .ob:disabled { cursor: default; }
+        .fb { margin-top: .9rem; padding: 12px 15px; font-size: 14px; line-height: 1.65; border-radius: 0 9px 9px 0; border-left: 3px solid; }
+        .fb-ok  { background: #EAF3DE; color: #27500A; border-color: #639922; }
+        .fb-err { background: #FCEBEB; color: #501313; border-color: #A32D2D; }
+        .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.1rem; }
+        .nb { padding: 9px 20px; border-radius: 9px; border: 1.5px solid #ccc; background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; color: #333; font-family: inherit; transition: background .12s; }
+        .nb:hover { background: #f0f0f0; }
+        .nb.primary { background: #378ADD; border-color: #378ADD; color: #fff; }
+        .nb.primary:hover { background: #185FA5; }
+        .score-wrap { text-align: center; padding: 1.5rem 0 1rem; }
+        .score-big { font-size: 64px; font-weight: 700; color: #378ADD; line-height: 1; }
+        .score-sub { font-size: 15px; color: #666; margin: .4rem 0 1.5rem; }
+        .sc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.4rem; }
+        .sc-cell { padding: 14px 8px; border-radius: 10px; background: #f5f5f3; }
+        .sc-n { font-size: 24px; font-weight: 700; }
+        .sc-l { font-size: 11px; color: #888; margin-top: 4px; }
+        .sc-nom .sc-n { color: #185FA5; }
+        .sc-gen .sc-n { color: #0F6E56; }
+        .sc-dat .sc-n { color: #854F0A; }
+        .rv-list { text-align: left; margin-top: 1.5rem; }
+        .rv-item { padding: 10px 13px; border-radius: 9px; border: 1px solid #e8e8e8; margin-bottom: 7px; font-size: 13px; }
+        .rv-ok  { border-left: 3px solid #639922; }
+        .rv-err { border-left: 3px solid #A32D2D; }
+        .rv-q   { color: #888; margin-bottom: 4px; }
+        .rv-a   { font-weight: 600; }
+        .rv-ok .rv-a  { color: #27500A; }
+        .rv-err .rv-a { color: #501313; }
+        .sep { height: 1px; background: #eee; margin: 1.5rem 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Квиз — Урок 3</h1>
+    <p class="subtitle">Падежи · Предлоги · Склонение прилагательных и существительных</p>
+    <div class="prog-bg"><div class="prog-fill" id="prog"></div></div>
+    <div class="card" id="body"></div>
+</div>
+
+<script>
+    const Q = [
+        {sec:'Именительный падеж — Cas nominatif', cas:'nom', tags:['b-nom','b-n'],
+            q:'Выберите правильное окончание существительного: _____ (фильм) очень увлекательный.',
+            hint:'Кто? Что? — sujet masculin, forme de base',
+            opts:['Фильм','Фильма','Фильму','Фильмом'], ans:0,
+            fb:'Именительный падеж — sujet de la phrase. Существительные муж. рода на согласный не меняют форму : фильм.'},
+
+        {sec:null, cas:'nom', tags:['b-nom','b-adj'],
+            q:'_____ (красивый) актриса получила главную роль.',
+            hint:'Прилагательное жен. рода, именительный падеж',
+            opts:['Красивая','Красивой','Красивую','Красивым'], ans:0,
+            fb:'Именительный падеж, жен. род → окончание -ая : красив-ая. Sujet de la phrase.'},
+
+        {sec:null, cas:'nom', tags:['b-nom','b-adj'],
+            q:'Вот _____ (оригинальный) фильмы этого режиссёра.',
+            hint:'вот + именительный, мн. число',
+            opts:['оригинальные','оригинальных','оригинальным','оригинальными'], ans:0,
+            fb:'вот + именительный падеж, мн. ч. → окончание -ые : оригинальн-ые фильмы.'},
+
+        {sec:null, cas:'nom', tags:['b-nom','b-n','b-adj'],
+            q:'_____ (страшный) _____ (сцена) началась неожиданно.',
+            hint:'Sujet : прилагательное + существительное жен. рода',
+            opts:['Страшная сцена','Страшной сцены','Страшной сцене','Страшную сцену'], ans:0,
+            fb:'Sujet → именительный падеж. Жен. род, ед. ч. : страшн-ая сцен-а. Окончания -ая / -а.'},
+
+        {sec:null, cas:'nom', tags:['b-nom','b-n'],
+            q:'Это _____ (кино) — настоящий шедевр.',
+            hint:'Это + именительный падеж, среднего рода',
+            opts:['кино','кина','кину','кином'], ans:0,
+            fb:'«Кино» — несклоняемое существительное среднего рода. Форма не меняется никогда.'},
+
+        {sec:'Родительный падеж — Cas génitif', cas:'gen', tags:['b-gen','b-prep','b-n'],
+            q:'Без _____ (музыка) фильм теряет атмосферу.',
+            hint:'без + родительный падеж, жен. род',
+            opts:['музыки','музыка','музыке','музыкой'], ans:0,
+            fb:'без + родительный падеж. «Музыка» — жен. род, ед. ч. → музык-и (оконч. -и).'},
+
+        {sec:null, cas:'gen', tags:['b-gen','b-prep','b-adj'],
+            q:'После _____ (длинный) _____ (сеанс) все устали.',
+            hint:'после + родительный, муж. род',
+            opts:['длинного сеанса','длинный сеанс','длинному сеансу','длинным сеансом'], ans:0,
+            fb:'после + родительный падеж. Муж. род, ед. ч. : длинн-ого сеанс-а. Окончания -ого / -а.'},
+
+        {sec:null, cas:'gen', tags:['b-gen','b-prep','b-n'],
+            q:'У _____ (режиссёр) много международных наград.',
+            hint:'у + родительный — конструкция «иметь»',
+            opts:['режиссёра','режиссёр','режиссёру','режиссёром'], ans:0,
+            fb:'у + родительный падеж. «Режиссёр» — муж. род → режиссёр-а (оконч. -а).'},
+
+        {sec:null, cas:'gen', tags:['b-gen','b-prep','b-adj','b-n'],
+            q:'Вместо _____ (скучный) _____ (комедия) мы посмотрели триллер.',
+            hint:'вместо + родительный, жен. род',
+            opts:['скучной комедии','скучная комедия','скучной комедии','скучную комедию'], ans:0,
+            fb:'вместо + родительный падеж. Жен. род, ед. ч. : скучн-ой комеди-и. Окончания -ой / -и.'},
+
+        {sec:null, cas:'gen', tags:['b-gen','b-prep','b-n'],
+            q:'Во время _____ (сцена) нельзя разговаривать.',
+            hint:'во время + родительный, жен. род',
+            opts:['сцены','сцена','сцене','сценой'], ans:0,
+            fb:'во время + родительный падеж. «Сцена» — жен. род → сцен-ы (оконч. -ы).'},
+
+        {sec:null, cas:'gen', tags:['b-gen','b-prep','b-adj'],
+            q:'Кроме _____ (главный) _____ (актёр), никто не понравился.',
+            hint:'кроме + родительный, муж. род',
+            opts:['главного актёра','главный актёр','главному актёру','главным актёром'], ans:0,
+            fb:'кроме + родительный падеж. Муж. род, ед. ч. : главн-ого актёр-а. Окончания -ого / -а.'},
+
+        {sec:null, cas:'gen', tags:['b-gen','b-prep','b-n'],
+            q:'Я устал от _____ (фильм) ужасов.',
+            hint:'от + родительный падеж, мн. число',
+            opts:['фильмов','фильм','фильму','фильмом'], ans:0,
+            fb:'от + родительный падеж, мн. ч. → фильм-ов (оконч. -ов). «Фильмы ужасов» = films d\'horreur.'},
+
+        {sec:null, cas:'gen', tags:['b-gen','b-adj','b-n'],
+            q:'Это история _____ (молодой) _____ (актриса).',
+            hint:'Принадлежность — родительный падеж, жен. род',
+            opts:['молодой актрисы','молодая актриса','молодой актрисе','молодую актрису'], ans:0,
+            fb:'Принадлежность → родительный падеж. Жен. род, ед. ч. : молод-ой актрис-ы. Окончания -ой / -ы.'},
+
+        {sec:'Дательный падеж — Cas datif', cas:'dat', tags:['b-dat','b-prep','b-adj','b-n'],
+            q:'Благодаря _____ (талантливый) _____ (режиссёр) фильм получил «Оскар».',
+            hint:'благодаря + дательный, муж. род',
+            opts:['талантливому режиссёру','талантливого режиссёра','талантливый режиссёр','талантливым режиссёром'], ans:0,
+            fb:'благодаря + дательный падеж. Муж. род, ед. ч. : талантлив-ому режиссёр-у. Окончания -ому / -у.'},
+
+        {sec:null, cas:'dat', tags:['b-dat','b-prep','b-adj','b-n'],
+            q:'Вопреки _____ (плохой) _____ (отзыв), фильм стал хитом.',
+            hint:'вопреки + дательный, муж. род, мн. число',
+            opts:['плохим отзывам','плохие отзывы','плохих отзывов','плохими отзывами'], ans:0,
+            fb:'вопреки + дательный падеж, мн. ч. : плох-им отзыв-ам. Окончания прилагательного -им, существительного -ам.'},
+
+        {sec:null, cas:'dat', tags:['b-dat','b-prep','b-n'],
+            q:'По _____ (жанр) это мелодрама.',
+            hint:'по + дательный падеж (classification), муж. род',
+            opts:['жанру','жанра','жанр','жанром'], ans:0,
+            fb:'по + дательный падеж. «Жанр» — муж. род → жанр-у (оконч. -у).'},
+
+        {sec:null, cas:'dat', tags:['b-dat','b-adj','b-n'],
+            q:'Я позвонил _____ (близкий) _____ (подруга) после фильма.',
+            hint:'позвонить кому? — дательный, жен. род',
+            opts:['близкой подруге','близкая подруга','близкой подруги','близкую подругу'], ans:0,
+            fb:'позвонить + дательный падеж. Жен. род, ед. ч. : близк-ой подруг-е. Окончания -ой / -е.'},
+
+        {sec:null, cas:'dat', tags:['b-dat','b-prep','b-n'],
+            q:'Мы шли к _____ (кинотеатр) пешком.',
+            hint:'к + дательный падеж (direction), муж. род',
+            opts:['кинотеатру','кинотеатра','кинотеатр','кинотеатром'], ans:0,
+            fb:'к + дательный падеж. «Кинотеатр» — муж. род → кинотеатр-у (оконч. -у). Direction vers un lieu.'},
+
+        {sec:null, cas:'dat', tags:['b-dat','b-adj','b-n'],
+            q:'Мне нравится _____ (оригинальный) _____ (сюжет) этого фильма.',
+            hint:'нравиться : sujet au nominatif',
+            opts:['оригинальный сюжет','оригинального сюжета','оригинальному сюжету','оригинальным сюжетом'], ans:0,
+            fb:'нравиться : кто нравится? → именительный падеж. «Оригинальный сюжет» — им. пад., муж. род.'},
+
+        {sec:null, cas:'dat', tags:['b-dat','b-prep','b-adj','b-n'],
+            q:'Навстречу _____ (главный) _____ (герой) вышел злодей.',
+            hint:'навстречу + дательный, муж. род',
+            opts:['главному герою','главного героя','главный герой','главным героем'], ans:0,
+            fb:'навстречу + дательный падеж. Муж. род, ед. ч. : главн-ому герой-у. Окончания -ому / -ю.'},
+
+        {sec:null, cas:'dat', tags:['b-dat','b-adj','b-n'],
+            q:'Я советую _____ (лучший) _____ (друг) посмотреть этот фильм.',
+            hint:'советовать кому? — дательный, муж. род',
+            opts:['лучшему другу','лучшего друга','лучший друг','лучшим другом'], ans:0,
+            fb:'советовать + дательный падеж. Муж. род, ед. ч. : лучш-ему друг-у. Окончания -ему / -у.'},
+    ];
+
+    const TAG_LABEL = {'b-nom':'Именит.','b-gen':'Родит.','b-dat':'Дат.','b-n':'Существит.','b-adj':'Прилагат.','b-prep':'Предлог'};
+
+    let cur=0, answered=false;
+    const res=Array(Q.length).fill(null);
+
+    function tagHTML(tags, small) {
+        return tags.map(t=>`<span class="badge ${t}" style="${small?'font-size:10px;padding:1px 6px':''}">${TAG_LABEL[t]}</span>`).join('');
+    }
+
+    function render() {
+        const q = Q[cur];
+        document.getElementById('prog').style.width = (cur/Q.length*100)+'%';
+        const secHTML = q.sec ? `<div class="section-label">${q.sec}</div>` : '';
+        document.getElementById('body').innerHTML = `
+    ${secHTML}
+    <div class="q-meta">
+      <div class="badges">${tagHTML(q.tags)}</div>
+      <span class="q-num">${cur+1} / ${Q.length}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="q-hint">${q.hint}</div>
+    <div class="opts" id="opts">
+      ${q.opts.map((o,i)=>`<button class="ob" onclick="pick(${i})">${o}</button>`).join('')}
+    </div>
+    <div id="fb"></div>
+    <div class="nav">
+      <span style="font-size:13px;color:#888">${res.filter(r=>r!==null).length} répondues</span>
+      <button id="nxt" class="nb primary" onclick="next()" style="display:none">${cur<Q.length-1?'Suivant →':'Voir les résultats →'}</button>
+    </div>`;
+    }
+
+    function pick(i) {
+        if (answered) return;
+        answered = true;
+        const q = Q[cur];
+        const ok = i === q.ans;
+        res[cur] = ok;
+        document.querySelectorAll('.ob').forEach((b,idx) => {
+            b.disabled = true;
+            if (idx === q.ans) b.classList.add(i===idx ? 'correct' : 'reveal');
+            if (idx === i && !ok) b.classList.add('wrong');
+        });
+        document.getElementById('fb').innerHTML = `<div class="fb ${ok?'fb-ok':'fb-err'}">${ok?'✓ ':'✗ '}${q.fb}</div>`;
+        document.getElementById('nxt').style.display = 'inline-block';
+    }
+
+    function next() {
+        answered = false;
+        cur++;
+        if (cur >= Q.length) { showScore(); return; }
+        render();
+    }
+
+    function showScore() {
+        document.getElementById('prog').style.width = '100%';
+        const tot = res.filter(Boolean).length;
+        const pct = Math.round(tot/Q.length*100);
+        const byC = c => ({ ok: Q.filter((q,i)=>q.cas===c&&res[i]).length, tot: Q.filter(q=>q.cas===c).length });
+        const nom=byC('nom'), gen=byC('gen'), dat=byC('dat');
+        const rv = Q.map((q,i)=>`
+    <div class="rv-item ${res[i]?'rv-ok':'rv-err'}">
+      <div class="rv-q">${tagHTML(q.tags,true)} ${q.q}</div>
+      <div class="rv-a">${res[i]?'✓ ':'✗ '}${q.opts[q.ans]}</div>
+    </div>`).join('');
+        document.getElementById('body').innerHTML = `
+    <div class="score-wrap">
+      <div class="score-big">${pct}%</div>
+      <div class="score-sub">${tot} / ${Q.length} bonnes réponses</div>
+      <div class="sc-grid">
+        <div class="sc-cell sc-nom"><div class="sc-n">${nom.ok}/${nom.tot}</div><div class="sc-l">Именительный</div></div>
+        <div class="sc-cell sc-gen"><div class="sc-n">${gen.ok}/${gen.tot}</div><div class="sc-l">Родительный</div></div>
+        <div class="sc-cell sc-dat"><div class="sc-n">${dat.ok}/${dat.tot}</div><div class="sc-l">Дательный</div></div>
+      </div>
+      <button class="nb primary" onclick="restart()" style="margin-bottom:1.5rem">Recommencer</button>
+      <div class="rv-list">${rv}</div>
+    </div>`;
+    }
+
+    function restart() { cur=0; answered=false; res.fill(null); render(); }
+    render();
+</script>
+</body>
+</html>
